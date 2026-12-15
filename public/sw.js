@@ -1,5 +1,5 @@
 // Service worker: cache หน้าเว็บไว้เปิด offline และแสดง push notification
-const CACHE_NAME = 'i-love-my-jobs-v1';
+const CACHE_NAME = 'i-love-my-jobs-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -72,7 +72,7 @@ function readPayload(event) {
 // ต้องเรียก showNotification ทุกครั้งที่ได้รับ push โดยเฉพาะบน iOS
 self.addEventListener('push', (event) => {
   const data = readPayload(event);
-  const title = data.title || 'มีงานใหม่';
+  const title = data.title || 'i Love My Jobs';
   const options = {
     body: data.body || '',
     icon: data.icon || '/assets/icons/icon-192.png',

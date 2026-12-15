@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>i Love My Jobs — งานและการแจ้งเตือน</title>
-  <meta name="description" content="รายการงานพร้อมแจ้งเตือนทุกอุปกรณ์">
-  <meta name="theme-color" content="#485fc7">
+  <title>i Love My Jobs — ระบบประสานงานทีม</title>
+  <meta name="description" content="ระบบประสานงานทีม: งาน แชท และการแจ้งเตือนทุกอุปกรณ์">
+  <meta name="theme-color" content=" #485fc7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,134 +18,224 @@
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <main class="app-shell">
-    <header class="app-header">
-      <div class="app-title">
-        <img class="app-logo" src="/assets/icons/icon-192.png" alt="" width="48" height="48">
-        <div>
-          <h1 class="title is-4 mb-1">i Love My Jobs</h1>
-          <p class="subtitle is-6 mb-0">งานและแชท แจ้งเตือนทุกอุปกรณ์</p>
-        </div>
-      </div>
-      <div class="header-actions">
-        <span class="tag is-primary is-medium device-tag" id="deviceTag">อุปกรณ์ 0 เครื่อง</span>
-        <button type="button" class="button notify-toggle" id="notifyBtn" aria-label="เมนูการแจ้งเตือน" aria-expanded="false" aria-controls="notifyPanel" title="การแจ้งเตือน">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.83V3.5a1.5 1.5 0 0 0-3 0v.67A7 7 0 0 0 5 11v5l-1.7 1.7a1 1 0 0 0 .7 1.7h16a1 1 0 0 0 .7-1.7L19 16Z"/>
-          </svg>
-          <span class="notify-dot" id="notifyDot" aria-hidden="true"></span>
-        </button>
-      </div>
-    </header>
-
-    <section class="card notify-panel" id="notifyPanel" aria-labelledby="notifyHeading" hidden>
+  <!-- หน้า login: เลือกชื่อแล้วใส่ PIN -->
+  <div id="loginView" class="login-shell">
+    <div class="card login-card">
       <div class="card-content">
-        <div class="notify-head">
-          <h2 class="title is-6 mb-0" id="notifyHeading">การแจ้งเตือน</h2>
-          <div class="notify-head-right">
-            <span class="tag is-light" id="notifyBadge">กำลังตรวจสอบ…</span>
-            <button type="button" class="delete" id="notifyCloseBtn" aria-label="ปิดเมนูการแจ้งเตือน"></button>
+        <div class="login-brand">
+          <img class="app-logo" src="/assets/icons/icon-192.png" alt="" width="44" height="44">
+          <div>
+            <h1 class="title is-5 mb-0">i Love My Jobs</h1>
+            <p class="subtitle is-7 mb-0">ระบบประสานงานทีม</p>
           </div>
         </div>
-        <p id="notifyStatus" class="mb-3">กำลังตรวจสอบสถานะ…</p>
 
-        <div id="iosHint" class="notification is-info is-light is-hidden">
-          <strong>วิธีติดตั้งบน iPhone / iPad</strong>
-          <ol class="ios-steps">
-            <li>เปิดหน้านี้ใน Safari แล้วแตะปุ่ม <strong>แชร์</strong></li>
-            <li>เลือก <strong>เพิ่มไปที่หน้าจอโฮม</strong> (Add to Home Screen)</li>
-            <li>เปิดแอปจากไอคอนบนหน้าจอโฮม</li>
-            <li>กดปุ่ม “เปิดการแจ้งเตือนบนอุปกรณ์นี้” แล้วอนุญาต</li>
-          </ol>
-          ต้องใช้ iOS / iPadOS 16.4 ขึ้นไป
+        <div id="loginPick">
+          <p class="label">เลือกชื่อของคุณ</p>
+          <div id="userList" class="user-list"></div>
         </div>
 
-        <div id="notifyHint" class="notification is-warning is-light is-hidden"></div>
+        <form id="pinForm" hidden autocomplete="off">
+          <p class="has-text-weight-semibold mb-2" id="pinUserName"></p>
+          <div class="field">
+            <div class="control">
+              <input id="pinInput" class="input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 4-6 หลัก" aria-label="PIN">
+            </div>
+          </div>
+          <div class="field" id="pinConfirmField" hidden>
+            <div class="control">
+              <input id="pinConfirm" class="input" type="password" inputmode="numeric" maxlength="6" placeholder="ยืนยัน PIN อีกครั้ง" aria-label="ยืนยัน PIN">
+            </div>
+          </div>
+          <button type="submit" class="button is-primary is-fullwidth" id="pinSubmit">เข้าสู่ระบบ</button>
+          <button type="button" class="button is-light is-fullwidth mt-2" id="pinBack">กลับไปเลือกชื่อ</button>
+        </form>
 
-        <div id="notifyActions" class="buttons are-small is-flex-wrap-wrap mt-3 mb-0">
-          <button type="button" class="button is-primary" id="enableBtn" hidden>เปิดการแจ้งเตือนบนอุปกรณ์นี้</button>
-          <button type="button" class="button is-light" id="installBtn" hidden>ติดตั้งแอป</button>
-          <button type="button" class="button is-link is-light" id="testBtn" hidden>ทดสอบแจ้งเตือน</button>
-          <button type="button" class="button is-danger is-light" id="disableBtn" hidden>ปิดบนอุปกรณ์นี้</button>
+        <p id="loginError" class="help is-danger mt-3" role="alert" hidden></p>
+        <p id="loginHint" class="help mt-3 is-hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ตัวแอปหลัง login -->
+  <div id="appView" class="app-layout" hidden>
+    <aside class="app-side">
+      <div class="side-brand">
+        <img class="app-logo" src="/assets/icons/icon-192.png" alt="" width="32" height="32">
+        <span>i Love My Jobs</span>
+      </div>
+      <nav class="side-nav" aria-label="เมนูหลัก">
+        <a href="#today" data-page="today">วันนี้</a>
+        <a href="#board" data-page="board">บอร์ด <span class="nav-badge" data-badge="board" hidden></span></a>
+        <a href="#feed" data-page="feed">อัปเดต <span class="nav-badge" data-badge="chat" hidden></span></a>
+        <a href="#me" data-page="me">ฉัน</a>
+      </nav>
+      <div class="side-user">
+        <span class="chat-avatar chat-avatar-sm" id="sideAvatar" aria-hidden="true"></span>
+        <div class="user-text">
+          <div class="has-text-weight-semibold" id="sideName"></div>
+          <div class="is-size-7 has-text-grey" id="sideDept"></div>
         </div>
       </div>
-    </section>
+    </aside>
 
-    <nav class="tabs is-boxed app-tabs" aria-label="เลือกหน้า">
-      <ul>
-        <li class="is-active" id="tabTasksItem"><a href="#tasks" id="tabTasks" aria-controls="tasksPanel" aria-selected="true">งาน</a></li>
-        <li id="tabChatItem"><a href="#chat" id="tabChat" aria-controls="chatPanel" aria-selected="false">แชท <span class="chat-dot" id="chatDot" hidden aria-label="มีข้อความใหม่"></span></a></li>
-      </ul>
+    <main class="app-main">
+      <header class="page-header">
+        <h1 class="title is-5 mb-0" id="pageTitle">วันนี้</h1>
+        <span class="tag is-light" id="userChip"></span>
+      </header>
+      <div id="appStatus" class="notification is-info is-light is-hidden" role="status" aria-live="polite"></div>
+
+      <!-- หน้าวันนี้ -->
+      <section id="page-today" class="page" hidden>
+        <div id="todayContent"></div>
+      </section>
+
+      <!-- หน้าบอร์ด -->
+      <section id="page-board" class="page" hidden>
+        <div class="tabs is-boxed" id="boardTabs">
+          <ul>
+            <li class="is-active"><a href="#dept" data-board="dept">แผนกฉัน</a></li>
+            <li><a href="#handoff" data-board="handoff">ส่งต่อ</a></li>
+            <li><a href="#all" data-board="all">ทั้งหมด</a></li>
+          </ul>
+        </div>
+        <div id="deptFilterRow" class="field is-horizontal mb-3" hidden>
+          <div class="field-label is-small"><label class="label" for="deptFilter">ดูแผนก</label></div>
+          <div class="field-body"><div class="field"><div class="control"><div class="select is-small"><select id="deptFilter"></select></div></div></div></div>
+        </div>
+        <div id="boardContent"></div>
+      </section>
+
+      <!-- หน้าอัปเดต + แชท -->
+      <section id="page-feed" class="page" hidden>
+        <div class="tabs" id="feedTabs">
+          <ul>
+            <li class="is-active" id="feedUpdateTab"><a href="#update" id="feedTabUpdate">อัปเดต</a></li>
+            <li id="feedChatTab"><a href="#chat" id="feedTabChat">แชท <span class="chat-dot" id="chatDot" hidden aria-label="มีข้อความใหม่"></span></a></li>
+          </ul>
+        </div>
+        <div id="feedUpdate"></div>
+
+        <div id="chatPanel" hidden>
+          <div id="messageList" class="message-list"></div>
+          <p id="chatEmpty" class="has-text-grey has-text-centered py-4">ยังไม่มีข้อความ — ทักทายกันได้เลย</p>
+          <form id="messageForm" class="mt-3" autocomplete="off">
+            <div class="field has-addons mb-0">
+              <div class="control">
+                <button type="button" class="button" id="emojiBtn" aria-label="เลือก emoji" aria-expanded="false" aria-controls="emojiPicker">😊</button>
+              </div>
+              <div class="control">
+                <button type="button" class="button" id="stickerBtn" aria-label="เลือกสติกเกอร์" aria-expanded="false" aria-controls="stickerPicker">🌟</button>
+              </div>
+              <div class="control is-expanded">
+                <input class="input" id="messageBody" type="text" maxlength="1000" placeholder="พิมพ์ข้อความ…" aria-label="ข้อความ">
+              </div>
+              <div class="control">
+                <button type="submit" class="button is-primary" id="sendBtn">ส่ง</button>
+              </div>
+            </div>
+            <div id="emojiPicker" class="picker-panel mt-2" hidden></div>
+            <div id="stickerPicker" class="picker-panel sticker-grid mt-2" hidden></div>
+          </form>
+          <p id="chatStatus" class="help mt-2 is-hidden" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- หน้าฉัน -->
+      <section id="page-me" class="page" hidden>
+        <div id="meContent"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="เมนูหลัก">
+      <a href="#today" data-page="today"><span aria-hidden="true">📋</span>วันนี้</a>
+      <a href="#board" data-page="board"><span aria-hidden="true">📊</span>บอร์ด <span class="nav-badge" data-badge="board" hidden></span></a>
+      <a href="#feed" data-page="feed"><span aria-hidden="true">🔔</span>อัปเดต <span class="nav-badge" data-badge="chat" hidden></span></a>
+      <a href="#me" data-page="me"><span aria-hidden="true">👤</span>ฉัน</a>
     </nav>
 
-    <section id="tasksPanel" role="tabpanel" aria-labelledby="tabTasks">
-    <section class="box task-box" aria-labelledby="taskHeading">
-      <h2 class="title is-5 mb-3" id="taskHeading">รายการงาน</h2>
+    <button type="button" class="fab" id="fabAdd" aria-label="เพิ่มงานใหม่" title="เพิ่มงานใหม่">+</button>
+  </div>
 
-      <form id="taskForm" class="task-form" autocomplete="off">
-        <div class="field has-addons mb-0">
-          <div class="control is-expanded">
-            <input class="input" id="taskTitle" name="title" type="text" maxlength="200" placeholder="เพิ่มงานใหม่ เช่น ส่งรายงานบ่ายนี้" aria-label="ชื่องานใหม่" required>
-          </div>
+  <!-- dialog งาน: สร้าง/แก้ไข/รายละเอียด -->
+  <dialog id="taskDialog" class="task-dialog" aria-labelledby="taskDialogTitle">
+    <div class="dialog-head">
+      <h2 class="title is-6 mb-0" id="taskDialogTitle">งานใหม่</h2>
+      <button type="button" class="delete" id="taskDialogClose" aria-label="ปิด"></button>
+    </div>
+    <div class="dialog-body">
+      <div id="taskReadOnly" class="task-summary mb-3" hidden></div>
+      <div id="taskActionRow" class="buttons are-small mb-3" hidden></div>
+
+      <form id="taskForm" autocomplete="off">
+        <div class="field">
+          <label class="label is-small" for="taskTitleInput">ชื่องาน</label>
           <div class="control">
-            <button type="submit" class="button is-primary" id="addBtn">เพิ่มงาน</button>
+            <input id="taskTitleInput" class="input" type="text" maxlength="200" required placeholder="เช่น ซ่อมเครื่องลูกค้า A12">
           </div>
+        </div>
+        <details id="taskDetails">
+          <summary class="has-text-link has-text-weight-semibold">เพิ่มรายละเอียด</summary>
+          <div class="field mt-3">
+            <label class="label is-small" for="taskNoteInput">รายละเอียด</label>
+            <textarea id="taskNoteInput" class="textarea" rows="2" maxlength="2000"></textarea>
+          </div>
+          <div class="field">
+            <label class="label is-small" for="taskDueInput">กำหนดส่ง</label>
+            <input id="taskDueInput" class="input" type="datetime-local">
+          </div>
+          <div class="field" id="taskDeptField">
+            <label class="label is-small" for="taskDeptInput">ส่งให้แผนก</label>
+            <div class="select is-fullwidth"><select id="taskDeptInput"></select></div>
+          </div>
+          <div class="field">
+            <label class="label is-small" for="taskVisibilityInput">การมองเห็น</label>
+            <div class="select is-fullwidth">
+              <select id="taskVisibilityInput">
+                <option value="all">ทุกคนในทีม</option>
+                <option value="dept">เฉพาะแผนกที่เกี่ยวข้อง</option>
+                <option value="personal">ส่วนตัว</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="taskOwnerField" hidden>
+            <label class="label is-small" for="taskOwnerInput">ผู้รับผิดชอบ</label>
+            <div class="select is-fullwidth"><select id="taskOwnerInput"></select></div>
+          </div>
+        </details>
+        <div class="buttons mt-3 mb-0">
+          <button type="submit" class="button is-primary" id="taskSubmitBtn">สร้างงาน</button>
+          <button type="button" class="button is-light" id="taskCancelBtn">ยกเลิก</button>
         </div>
       </form>
-      <p class="help mt-2">เมื่อเพิ่มงาน ระบบจะส่งแจ้งเตือนไปทุกอุปกรณ์ที่เปิดไว้</p>
 
-      <div id="feedback" class="notification mt-4 mb-0 is-hidden" role="status" aria-live="polite"></div>
-
-      <div id="taskList" class="task-list mt-4"></div>
-      <p id="emptyState" class="has-text-grey has-text-centered py-5 is-hidden">ยังไม่มีงาน — เพิ่มงานแรกได้เลย</p>
-    </section>
-    </section>
-
-    <section class="box chat-box" id="chatPanel" role="tabpanel" aria-labelledby="tabChat" hidden>
-      <div class="chat-identity">
-        <span class="chat-avatar" id="myAvatar" aria-hidden="true">🐱</span>
-        <div class="chat-identity-fields">
-          <label class="label is-small mb-1" for="chatName">ชื่อของคุณ</label>
-          <div class="field has-addons mb-0">
-            <div class="control is-expanded">
-              <input class="input is-small" id="chatName" type="text" maxlength="40" placeholder="ตั้งชื่อเล่น เช่น มิ้น" autocomplete="nickname">
-            </div>
-            <div class="control">
-              <button type="button" class="button is-small" id="avatarBtn" aria-expanded="false" aria-controls="avatarPicker">เปลี่ยนรูป</button>
-            </div>
+      <div id="taskExtras" hidden>
+        <hr>
+        <h3 class="title is-6">คอมเมนต์</h3>
+        <div id="commentList" class="comment-list"></div>
+        <form id="commentForm" class="mt-2" autocomplete="off">
+          <textarea id="commentBody" class="textarea" rows="2" maxlength="1000" placeholder="พิมพ์คอมเมนต์… ใช้ @ชื่อ เพื่อกล่าวถึง"></textarea>
+          <div class="comment-controls mt-2">
+            <div class="select is-small"><select id="commentVisibility" aria-label="ผู้ที่เห็นคอมเมนต์"><option value="shared">ทุกคนที่เกี่ยวข้อง</option><option value="dept_only">เฉพาะแผนกที่ทำงานนี้</option></select></div>
+            <span class="emoji-strip" id="commentEmoji"></span>
+            <button type="submit" class="button is-primary is-small" id="commentSubmit">ส่งคอมเมนต์</button>
           </div>
-          <div id="avatarPicker" class="picker-panel avatar-grid mt-2" hidden></div>
-        </div>
+        </form>
+
+        <hr>
+        <h3 class="title is-6">ไฟล์แนบ (รูป)</h3>
+        <div id="attachmentList" class="attachment-list"></div>
+        <form id="attachmentForm" class="mt-2">
+          <label class="button is-small is-light" for="attachmentInput">เลือกรูป (ไม่เกิน 5MB)</label>
+          <input type="file" id="attachmentInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+        </form>
+
+        <hr>
+        <h3 class="title is-6">ประวัติ</h3>
+        <ul id="activityList" class="activity-list"></ul>
       </div>
-
-      <div id="messageList" class="message-list mt-3"></div>
-      <p id="chatEmpty" class="has-text-grey has-text-centered py-4">ยังไม่มีข้อความ — ทักทายกันได้เลย</p>
-
-      <form id="messageForm" class="chat-form mt-3" autocomplete="off">
-        <div class="field has-addons mb-0">
-          <div class="control">
-            <button type="button" class="button" id="emojiBtn" aria-label="เลือก emoji" aria-expanded="false" aria-controls="emojiPicker">😊</button>
-          </div>
-          <div class="control">
-            <button type="button" class="button" id="stickerBtn" aria-label="เลือกสติกเกอร์" aria-expanded="false" aria-controls="stickerPicker">🌟</button>
-          </div>
-          <div class="control is-expanded">
-            <input class="input" id="messageBody" type="text" maxlength="1000" placeholder="พิมพ์ข้อความ…" aria-label="ข้อความ">
-          </div>
-          <div class="control">
-            <button type="submit" class="button is-primary" id="sendBtn">ส่ง</button>
-          </div>
-        </div>
-        <div id="emojiPicker" class="picker-panel mt-2" hidden></div>
-        <div id="stickerPicker" class="picker-panel sticker-grid mt-2" hidden></div>
-      </form>
-      <p id="chatStatus" class="help mt-2 is-hidden" role="status" aria-live="polite"></p>
-    </section>
-
-    <footer class="app-footer">
-      <p>iPhone ต้องเพิ่มลง Home Screen และใช้ iOS 16.4 ขึ้นไป</p>
-      <p>ทุกอุปกรณ์ต้องเปิดผ่าน HTTPS</p>
-    </footer>
-  </main>
+    </div>
+  </dialog>
 </body>
 </html>

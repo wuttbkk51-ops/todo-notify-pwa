@@ -1,7 +1,5 @@
-// ตัวควบคุมแชท: แท็บงาน/แชท, avatar, emoji, สติกเกอร์ และโหลดข้อความใหม่ด้วย polling
+// ตัวควบคุมแท็บอัปเดต/แชท: ตัวเลือก emoji, สติกเกอร์ และโหลดข้อความใหม่ด้วย polling
 const POLL_MS = 4000;
-const STORAGE_NAME = 'ilovemyjobs.chat.name';
-const STORAGE_AVATAR = 'ilovemyjobs.chat.avatar';
 
 // emoji ใช้ Unicode ของระบบ แทรกที่ตำแหน่ง cursor ในช่องพิมพ์
 const EMOJI_GROUPS = [
@@ -10,32 +8,31 @@ const EMOJI_GROUPS = [
   { label: 'สัญลักษณ์', items: ['❤️', '💖', '💯', '✨', '🔥', '⭐', '🎉', '🎁', '🚀', '✅', '❗', '❓'] },
 ];
 
+const byId = (id) => document.getElementById(id);
+
 const ui = {
-  tabTasksItem: document.getElementById('tabTasksItem'),
-  tabChatItem: document.getElementById('tabChatItem'),
-  tabTasks: document.getElementById('tabTasks'),
-  tabChat: document.getElementById('tabChat'),
-  tasksPanel: document.getElementById('tasksPanel'),
-  chatPanel: document.getElementById('chatPanel'),
-  chatDot: document.getElementById('chatDot'),
-  myAvatar: document.getElementById('myAvatar'),
-  chatName: document.getElementById('chatName'),
-  avatarBtn: document.getElementById('avatarBtn'),
-  avatarPicker: document.getElementById('avatarPicker'),
-  messageList: document.getElementById('messageList'),
-  chatEmpty: document.getElementById('chatEmpty'),
-  messageForm: document.getElementById('messageForm'),
-  messageBody: document.getElementById('messageBody'),
-  emojiBtn: document.getElementById('emojiBtn'),
-  stickerBtn: document.getElementById('stickerBtn'),
-  emojiPicker: document.getElementById('emojiPicker'),
-  stickerPicker: document.getElementById('stickerPicker'),
-  sendBtn: document.getElementById('sendBtn'),
-  chatStatus: document.getElementById('chatStatus'),
+  feedUpdate: byId('feedUpdate'),
+  chatPanel: byId('chatPanel'),
+  feedUpdateTab: byId('feedUpdateTab'),
+  feedChatTab: byId('feedChatTab'),
+  feedTabUpdate: byId('feedTabUpdate'),
+  feedTabChat: byId('feedTabChat'),
+  chatDot: byId('chatDot'),
+  messageList: byId('messageList'),
+  chatEmpty: byId('chatEmpty'),
+  messageForm: byId('messageForm'),
+  messageBody: byId('messageBody'),
+  emojiBtn: byId('emojiBtn'),
+  stickerBtn: byId('stickerBtn'),
+  emojiPicker: byId('emojiPicker'),
+  stickerPicker: byId('stickerPicker'),
+  sendBtn: byId('sendBtn'),
+  chatStatus: byId('chatStatus'),
 };
 
 const state = {
-  activeTab: 'tasks',
+  open: false,
+  started: false,
   avatars: [],
   avatarById: new Map(),
   stickers: [],
@@ -43,8 +40,10 @@ const state = {
   loaded: false,
   lastMessageId: 0,
   shownIds: new Set(),
+  unread: 0,
   polling: false,
   sending: false,
+  onUnread: null,
 };
 
 async function request(path, options = {}) {
@@ -86,38 +85,20 @@ function setChatStatus(text, type = 'info') {
 
 function describeNotify(notify, prefix) {
   if (!notify || notify.total === 0) return `${prefix} — ยังไม่มีอุปกรณ์ที่เปิดแจ้งเตือน`;
-  let text = `${prefix} — แจ้งเตือน ${notify.sent}/${notify.total} อุปกรณ์`;
+  let text = `${prefix} — แจ้งเตือน ${notify.sent}/${notify.total} เครื่อง`;
   if (notify.failed > 0) text += `, ล้มเหลว ${notify.failed}`;
   return text;
 }
 
-function setTab(tab) {
-  state.activeTab = tab;
-  const isChat = tab === 'chat';
-  ui.tasksPanel.hidden = isChat;
-  ui.chatPanel.hidden = !isChat;
-  ui.tabTasksItem.classList.toggle('is-active', !isChat);
-  ui.tabChatItem.classList.toggle('is-active', isChat);
-  ui.tabTasks.setAttribute('aria-selected', String(!isChat));
-  ui.tabChat.setAttribute('aria-selected', String(isChat));
-  if (isChat) {
-    ui.chatDot.hidden = true;
-    closePickers();
-    scrollToBottom();
-    poll();
-  }
-}
-
-function scrollToBottom() {
-  if (ui.chatPanel.hidden) return;
-  ui.messageList.scrollTop = ui.messageList.scrollHeight;
+function setUnread(count) {
+  state.unread = count;
+  ui.chatDot.hidden = count === 0;
+  if (state.onUnread) state.onUnread(count);
 }
 
 function closePickers() {
-  ui.avatarPicker.hidden = true;
   ui.emojiPicker.hidden = true;
   ui.stickerPicker.hidden = true;
-  ui.avatarBtn.setAttribute('aria-expanded', 'false');
   ui.emojiBtn.setAttribute('aria-expanded', 'false');
   ui.stickerBtn.setAttribute('aria-expanded', 'false');
 }
@@ -129,34 +110,30 @@ function togglePicker(picker, button) {
   button.setAttribute('aria-expanded', String(willOpen));
 }
 
-function currentAvatar() {
-  const id = localStorage.getItem(STORAGE_AVATAR);
-  return state.avatarById.get(id) || state.avatars[0] || { id: 'cat', emoji: '🐱', color: '#ffe0c2' };
+function scrollToBottom() {
+  if (ui.chatPanel.hidden) return;
+  ui.messageList.scrollTop = ui.messageList.scrollHeight;
 }
 
-function renderMyAvatar() {
-  const avatar = currentAvatar();
-  ui.myAvatar.textContent = avatar.emoji;
-  ui.myAvatar.style.background = avatar.color;
+function showUpdate() {
+  state.open = false;
+  ui.feedUpdate.hidden = false;
+  ui.chatPanel.hidden = true;
+  ui.feedUpdateTab.classList.add('is-active');
+  ui.feedChatTab.classList.remove('is-active');
+  closePickers();
 }
 
-function renderAvatarPicker() {
-  ui.avatarPicker.replaceChildren();
-  for (const avatar of state.avatars) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'avatar-choice';
-    button.style.background = avatar.color;
-    button.textContent = avatar.emoji;
-    button.setAttribute('aria-label', `ใช้ avatar ${avatar.id}`);
-    if (avatar.id === currentAvatar().id) button.classList.add('is-selected');
-    button.addEventListener('click', () => {
-      localStorage.setItem(STORAGE_AVATAR, avatar.id);
-      renderMyAvatar();
-      closePickers();
-    });
-    ui.avatarPicker.append(button);
-  }
+function openChat() {
+  state.open = true;
+  ui.feedUpdate.hidden = true;
+  ui.chatPanel.hidden = false;
+  ui.feedChatTab.classList.add('is-active');
+  ui.feedUpdateTab.classList.remove('is-active');
+  closePickers();
+  setUnread(0);
+  scrollToBottom();
+  poll();
 }
 
 function renderEmojiPicker() {
@@ -208,15 +185,6 @@ function insertEmoji(emoji) {
   input.focus();
 }
 
-function createAvatarElement(avatar) {
-  const el = document.createElement('span');
-  el.className = 'chat-avatar chat-avatar-sm';
-  el.style.background = avatar.color;
-  el.textContent = avatar.emoji;
-  el.setAttribute('aria-hidden', 'true');
-  return el;
-}
-
 function appendMessage(message) {
   if (state.shownIds.has(message.id)) return false;
   state.shownIds.add(message.id);
@@ -225,6 +193,12 @@ function appendMessage(message) {
   const avatar = state.avatarById.get(message.avatar) || { emoji: '🙂', color: '#e6e9f0' };
   const item = document.createElement('div');
   item.className = 'message-item';
+
+  const avatarEl = document.createElement('span');
+  avatarEl.className = 'chat-avatar chat-avatar-sm';
+  avatarEl.style.background = avatar.color;
+  avatarEl.textContent = avatar.emoji;
+  avatarEl.setAttribute('aria-hidden', 'true');
 
   const main = document.createElement('div');
   main.className = 'message-main';
@@ -239,8 +213,8 @@ function appendMessage(message) {
   time.dateTime = message.createdAt;
   time.textContent = formatTime(message.createdAt);
   meta.append(author, time);
-
   main.append(meta);
+
   if (message.body) {
     const body = document.createElement('p');
     body.className = 'message-body';
@@ -259,7 +233,7 @@ function appendMessage(message) {
     }
   }
 
-  item.append(createAvatarElement(avatar), main);
+  item.append(avatarEl, main);
   ui.messageList.append(item);
   ui.chatEmpty.hidden = true;
   return true;
@@ -267,7 +241,7 @@ function appendMessage(message) {
 
 // โหลดข้อความใหม่กว่า lastMessageId (รอบแรกโหลด 50 ล่าสุด)
 async function poll() {
-  if (state.polling || document.visibilityState === 'hidden') return;
+  if (!state.started || state.polling || document.visibilityState === 'hidden') return;
   state.polling = true;
   try {
     const query = state.loaded ? `?after=${state.lastMessageId}` : '';
@@ -276,10 +250,11 @@ async function poll() {
     for (const message of data.messages) {
       if (appendMessage(message)) added += 1;
     }
+    const firstLoad = !state.loaded;
     state.loaded = true;
     if (added > 0) {
-      if (state.activeTab === 'chat') scrollToBottom();
-      else ui.chatDot.hidden = false;
+      if (state.open) scrollToBottom();
+      else if (!firstLoad) setUnread(state.unread + added);
     }
   } catch (err) {
     console.warn('โหลดข้อความไม่สำเร็จ', err);
@@ -294,20 +269,13 @@ async function loadCatalog() {
   state.avatarById = new Map(catalog.avatars.map((avatar) => [avatar.id, avatar]));
   state.stickers = catalog.stickers;
   state.stickerById = new Map(catalog.stickers.map((sticker) => [sticker.id, sticker]));
-  renderMyAvatar();
-  renderAvatarPicker();
   renderEmojiPicker();
   renderStickerPicker();
 }
 
 async function sendMessage({ body, sticker = null }) {
   if (state.sending) return;
-  const author = ui.chatName.value.trim() || 'ไม่ระบุชื่อ';
-  if (author.length > 40) {
-    setChatStatus('ชื่อยาวเกิน 40 ตัวอักษร', 'danger');
-    return;
-  }
-  const text = body.trim();
+  const text = (body || '').trim();
   if (!text && !sticker) {
     setChatStatus('พิมพ์ข้อความหรือเลือกสติกเกอร์ก่อน', 'danger');
     ui.messageBody.focus();
@@ -319,10 +287,9 @@ async function sendMessage({ body, sticker = null }) {
   try {
     const data = await request('/api/messages', {
       method: 'POST',
-      body: { author, avatar: currentAvatar().id, body: text, sticker },
+      body: { body: text, sticker },
     });
     appendMessage(data.message);
-    if (state.lastMessageId === data.message.id) ui.chatDot.hidden = true;
     if (!sticker) ui.messageBody.value = '';
     closePickers();
     scrollToBottom();
@@ -335,22 +302,30 @@ async function sendMessage({ body, sticker = null }) {
   }
 }
 
-export function initChat() {
-  ui.chatName.value = localStorage.getItem(STORAGE_NAME) || '';
-  ui.chatName.addEventListener('input', () => {
-    localStorage.setItem(STORAGE_NAME, ui.chatName.value);
+let chatApi = {
+  open() {},
+  showUpdate() {},
+  isChatOpen() {
+    return false;
+  },
+  refresh() {},
+  reset() {},
+};
+
+export function initChat({ onUnread = null } = {}) {
+  if (state.started) return chatApi;
+  state.started = true;
+  state.onUnread = onUnread;
+
+  ui.feedTabUpdate.addEventListener('click', (event) => {
+    event.preventDefault();
+    showUpdate();
+  });
+  ui.feedTabChat.addEventListener('click', (event) => {
+    event.preventDefault();
+    openChat();
   });
 
-  ui.tabTasks.addEventListener('click', (event) => {
-    event.preventDefault();
-    setTab('tasks');
-  });
-  ui.tabChat.addEventListener('click', (event) => {
-    event.preventDefault();
-    setTab('chat');
-  });
-
-  ui.avatarBtn.addEventListener('click', () => togglePicker(ui.avatarPicker, ui.avatarBtn));
   ui.emojiBtn.addEventListener('click', () => togglePicker(ui.emojiPicker, ui.emojiBtn));
   ui.stickerBtn.addEventListener('click', () => togglePicker(ui.stickerPicker, ui.stickerBtn));
 
@@ -361,33 +336,44 @@ export function initChat() {
 
   // ปิดแผงเลือกเมื่อคลิกที่อื่น หรือกด Escape
   document.addEventListener('click', (event) => {
-    if (!event.target.closest('.picker-panel, #avatarBtn, #emojiBtn, #stickerBtn')) closePickers();
+    if (!event.target.closest('.picker-panel, #emojiBtn, #stickerBtn')) closePickers();
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closePickers();
   });
-
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') poll();
   });
-
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('tab') === 'chat') setTab('chat');
 
   loadCatalog().catch((err) => {
     console.warn('โหลดตัวเลือกแชทไม่สำเร็จ', err);
     setChatStatus('โหลดตัวเลือกแชทไม่สำเร็จ — รีเฟรชหน้าเพื่อลองใหม่', 'danger');
   });
-
   poll();
   setInterval(poll, POLL_MS);
 
-  return {
+  chatApi = {
     open() {
-      setTab('chat');
+      openChat();
+    },
+    showUpdate,
+    isChatOpen() {
+      return state.open;
     },
     refresh() {
+      if (state.open) poll();
+    },
+    // เรียกหลัง login ใหม่เพื่อล้างสถานะแชทเดิม
+    reset() {
+      state.loaded = false;
+      state.lastMessageId = 0;
+      state.shownIds.clear();
+      ui.messageList.replaceChildren();
+      ui.chatEmpty.hidden = false;
+      setUnread(0);
       poll();
     },
   };
+  return chatApi;
 }
+
