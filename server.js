@@ -1,4 +1,4 @@
-// จุดเริ่มเซิร์ฟเวอร์ Todo Notify
+// จุดเริ่มเซิร์ฟเวอร์ i Love My Jobs
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,5 +30,5 @@ const push = createPushService({
 const app = createApp({ store, push });
 
 app.listen(port, host, () => {
-  console.log(`Todo Notify ทำงานที่ http://${host}:${port} (ข้อมูล: ${path.relative(root, dataDir)})`);
+  console.log(`i Love My Jobs ทำงานที่ http://${host}:${port} (ข้อมูล: ${path.relative(root, dataDir)})`);
 });

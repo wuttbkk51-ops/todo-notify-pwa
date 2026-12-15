@@ -1,4 +1,4 @@
-# Todo Notify — PWA Todo + แจ้งเตือนทุกอุปกรณ์
+# i Love My Jobs — PWA Todo + แจ้งเตือนทุกอุปกรณ์
 
 PWA รายการงาน (Node.js + Express + Bulma) ที่ส่ง Web Push ไปทุกอุปกรณ์เมื่อมีงานใหม่ ใช้ทดสอบระบบแจ้งเตือนบน iPhone, Android และ PC
 

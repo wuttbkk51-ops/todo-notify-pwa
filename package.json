@@ -1,8 +1,8 @@
 {
-  "name": "todo-notify-pwa",
+  "name": "i-love-my-jobs",
   "version": "1.0.0",
   "private": true,
-  "description": "PWA todo list with Web Push notifications for iOS, Android and PC",
+  "description": "PWA todo list and chat with Web Push notifications for iOS, Android and PC",
   "type": "module",
   "main": "server.js",
   "scripts": {

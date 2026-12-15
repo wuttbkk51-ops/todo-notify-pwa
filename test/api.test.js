@@ -68,7 +68,7 @@ test('GET /api/config และไฟล์หน้าเว็บถูกเ�
   const html = await fetch(`${baseUrl}/`);
   assert.equal(html.status, 200);
   assert.match(html.headers.get('content-type'), /text\/html/);
-  assert.match(await html.text(), /Todo Notify/);
+  assert.match(await html.text(), /i Love My Jobs/);
 
   const sw = await fetch(`${baseUrl}/sw.js`);
   assert.equal(sw.status, 200);

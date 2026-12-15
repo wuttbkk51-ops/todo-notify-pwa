@@ -1,5 +1,5 @@
 // Service worker: cache หน้าเว็บไว้เปิด offline และแสดง push notification
-const CACHE_NAME = 'todo-notify-v2';
+const CACHE_NAME = 'i-love-my-jobs-v1';
 const APP_SHELL = [
   '/',
   '/index.html',
