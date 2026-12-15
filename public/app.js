@@ -1,6 +1,10 @@
 // ตัวควบคุมหน้าเว็บ: งาน, การแจ้งเตือน และการติดตั้ง PWA
 const ui = {
   deviceTag: document.getElementById('deviceTag'),
+  notifyBtn: document.getElementById('notifyBtn'),
+  notifyDot: document.getElementById('notifyDot'),
+  notifyPanel: document.getElementById('notifyPanel'),
+  notifyCloseBtn: document.getElementById('notifyCloseBtn'),
   notifyBadge: document.getElementById('notifyBadge'),
   notifyStatus: document.getElementById('notifyStatus'),
   iosHint: document.getElementById('iosHint'),
@@ -107,12 +111,32 @@ function describeNotify(notify, prefix) {
   return text;
 }
 
+function openNotifyPanel() {
+  ui.notifyPanel.hidden = false;
+  ui.notifyBtn.setAttribute('aria-expanded', 'true');
+}
+
+function closeNotifyPanel() {
+  ui.notifyPanel.hidden = true;
+  ui.notifyBtn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleNotifyPanel() {
+  if (ui.notifyPanel.hidden) openNotifyPanel();
+  else closeNotifyPanel();
+}
+
 function refreshNotificationUI() {
   ui.enableBtn.hidden = true;
   ui.disableBtn.hidden = true;
   ui.testBtn.hidden = true;
   ui.iosHint.classList.add('is-hidden');
   hideNotifyHint();
+
+  // จุดบนปุ่มกระดิ่งบอกว่าอุปกรณ์นี้เปิดแจ้งเตือนอยู่หรือไม่
+  const enabled = pushSupported() && Notification.permission === 'granted'
+    && Boolean(state.subscription && state.registration);
+  ui.notifyDot.classList.toggle('is-on', enabled);
 
   // บน iPhone/iPad ต้องเปิดจากไอคอน Home Screen เท่านั้น
   if (isIOS() && !isStandalone()) {
@@ -393,6 +417,17 @@ async function reloadTasks() {
 }
 
 async function init() {
+  ui.notifyBtn.addEventListener('click', toggleNotifyPanel);
+  ui.notifyCloseBtn.addEventListener('click', closeNotifyPanel);
+  // ปิดเมนูเมื่อคลิกนอกแผง หรือกด Escape
+  document.addEventListener('click', (event) => {
+    if (ui.notifyPanel.hidden) return;
+    if (ui.notifyPanel.contains(event.target) || ui.notifyBtn.contains(event.target)) return;
+    closeNotifyPanel();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !ui.notifyPanel.hidden) closeNotifyPanel();
+  });
   ui.taskForm.addEventListener('submit', addTask);
   ui.enableBtn.addEventListener('click', enableNotifications);
   ui.disableBtn.addEventListener('click', disableNotifications);

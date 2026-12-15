@@ -39,17 +39,50 @@ body {
   box-shadow: 0 6px 16px rgba(72, 95, 199, 0.25);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .device-tag {
   white-space: nowrap;
 }
 
-.notify-card,
-.task-box {
+/* ปุ่มกระดิ่งเปิดเมนูการแจ้งเตือน */
+.notify-toggle {
+  position: relative;
+  color: #485fc7;
+}
+
+.notify-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #b5bac9;
+}
+
+.notify-dot.is-on {
+  background: #48c78e;
+}
+
+.task-box,
+.notify-panel {
   border-radius: 14px;
 }
 
-.notify-card {
+.notify-panel {
   margin-bottom: 16px;
+}
+
+.notify-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .task-box {

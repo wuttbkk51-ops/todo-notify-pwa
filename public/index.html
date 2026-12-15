@@ -27,14 +27,25 @@
           <p class="subtitle is-6 mb-0">งานของทุกคน แจ้งเตือนทุกอุปกรณ์</p>
         </div>
       </div>
-      <span class="tag is-primary is-medium device-tag" id="deviceTag">อุปกรณ์ 0 เครื่อง</span>
+      <div class="header-actions">
+        <span class="tag is-primary is-medium device-tag" id="deviceTag">อุปกรณ์ 0 เครื่อง</span>
+        <button type="button" class="button notify-toggle" id="notifyBtn" aria-label="เมนูการแจ้งเตือน" aria-expanded="false" aria-controls="notifyPanel" title="การแจ้งเตือน">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-5.5-6.83V3.5a1.5 1.5 0 0 0-3 0v.67A7 7 0 0 0 5 11v5l-1.7 1.7a1 1 0 0 0 .7 1.7h16a1 1 0 0 0 .7-1.7L19 16Z"/>
+          </svg>
+          <span class="notify-dot" id="notifyDot" aria-hidden="true"></span>
+        </button>
+      </div>
     </header>
 
-    <section class="card notify-card" aria-labelledby="notifyHeading">
+    <section class="card notify-panel" id="notifyPanel" aria-labelledby="notifyHeading" hidden>
       <div class="card-content">
         <div class="notify-head">
-          <h2 class="title is-6 mb-0" id="notifyHeading">การแจ้งเตือนบนอุปกรณ์นี้</h2>
-          <span class="tag is-light" id="notifyBadge">กำลังตรวจสอบ…</span>
+          <h2 class="title is-6 mb-0" id="notifyHeading">การแจ้งเตือน</h2>
+          <div class="notify-head-right">
+            <span class="tag is-light" id="notifyBadge">กำลังตรวจสอบ…</span>
+            <button type="button" class="delete" id="notifyCloseBtn" aria-label="ปิดเมนูการแจ้งเตือน"></button>
+          </div>
         </div>
         <p id="notifyStatus" class="mb-3">กำลังตรวจสอบสถานะ…</p>
 
