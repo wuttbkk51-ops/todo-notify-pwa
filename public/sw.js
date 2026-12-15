@@ -1,5 +1,5 @@
 // Service worker: cache หน้าเว็บไว้เปิด offline และแสดง push notification
-const CACHE_NAME = 'todo-notify-v1';
+const CACHE_NAME = 'todo-notify-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -7,10 +7,10 @@ const APP_SHELL = [
   '/styles.css',
   '/manifest.webmanifest',
   '/vendor/bulma.min.css',
-  '/icons/icon-180.png',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
+  '/assets/icons/icon-180.png',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
+  '/assets/icons/icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -74,8 +74,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'มีงานใหม่';
   const options = {
     body: data.body || '',
-    icon: data.icon || '/icons/icon-192.png',
-    badge: data.badge || '/icons/icon-192.png',
+    icon: data.icon || '/assets/icons/icon-192.png',
+    badge: data.badge || '/assets/icons/icon-192.png',
     data: { url: data.url || '/' },
   };
   if (data.tag) options.tag = data.tag;

@@ -81,6 +81,10 @@ test('GET /api/config และไฟล์หน้าเว็บถูกเ�
   const bulma = await fetch(`${baseUrl}/vendor/bulma.min.css`);
   assert.equal(bulma.status, 200);
   assert.match(bulma.headers.get('content-type'), /text\/css/);
+
+  const icon = await fetch(`${baseUrl}/assets/icons/icon-192.png`);
+  assert.equal(icon.status, 200);
+  assert.equal(icon.headers.get('content-type'), 'image/png');
 });
 
 test('POST /api/tasks: ตรวจชื่องานและปฏิเสธ JSON เสีย', async () => {

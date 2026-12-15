@@ -88,6 +88,8 @@ export function createApp({ store, push, publicDir = DEFAULT_PUBLIC_DIR }) {
 
   // หน้าเว็บและไฟล์ PWA (Bulma อ่านจาก node_modules โดยตรง ไม่แก้ไฟล์ vendor)
   app.get('/vendor/bulma.min.css', (req, res) => res.sendFile(BULMA_CSS));
+  // ไอคอนเสิร์ฟใต้ /assets/icons เพราะ nginx ของ Plesk จัดการ path /icons เอง
+  app.use('/assets/icons', express.static(path.join(publicDir, 'icons')));
   app.use(
     express.static(publicDir, {
       setHeaders(res, filePath) {
