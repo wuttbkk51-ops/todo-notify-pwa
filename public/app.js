@@ -630,6 +630,16 @@ async function loadFeed() {
 }
 
 // ---------- Me ----------
+async function loadMe() {
+  // ดึงรายชื่อผู้ใช้ล่าสุดก่อนวาดหน้า "ฉัน" (admin ใช้แสดงรายการทีม)
+  try {
+    state.users = (await api('/api/users')).users;
+  } catch {
+    // ใช้รายชื่อเดิมต่อได้ถ้าโหลดไม่สำเร็จ
+  }
+  renderMePage();
+}
+
 function renderMePage() {
   const me = state.me;
   const root = $('meContent');
