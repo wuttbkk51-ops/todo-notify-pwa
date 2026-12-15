@@ -13,7 +13,7 @@
     "test": "node --test"
   },
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.13"
   },
   "dependencies": {
     "bulma": "^1.0.4",

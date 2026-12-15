@@ -57,6 +57,7 @@ before(async () => {
 
 after(async () => {
   await new Promise((resolve) => server.close(resolve));
+  store.close();
   await rm(dir, { recursive: true, force: true });
 });
 

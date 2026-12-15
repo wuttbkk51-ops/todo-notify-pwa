@@ -10,10 +10,12 @@ const keys = { p256dh: 'BOr7b2xQ2m0d4i1q9m3q6c7x8y', auth: '5x9y2m4k7p1q' };
 const subscriptionAt = (n) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/test-${n}`, keys, expirationTime: null });
 
 async function withTempStore(run) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'todo-notify-push-'));
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'i-love-my-jobs-push-'));
+  const store = await createStore(dir);
   try {
-    await run(await createStore(dir));
+    await run(store);
   } finally {
+    store.close();
     await rm(dir, { recursive: true, force: true });
   }
 }
