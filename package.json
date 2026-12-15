@@ -18,6 +18,7 @@
   "dependencies": {
     "bulma": "^1.0.4",
     "express": "^5.3.0",
+    "multer": "^2.5.0",
     "web-push": "^4.0.0"
   }
 }

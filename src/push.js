@@ -1,4 +1,4 @@
-// บริการ Web Push: ตรวจ subscription, ส่งไปทุกอุปกรณ์ และลบรายการที่หมดอายุ
+// บริการ Web Push: ส่งตามผู้ใช้ (เคารพ pref ต่อหมวด) และลบอุปกรณ์ที่หมดอายุ
 import * as webpush from 'web-push';
 
 // รับเฉพาะ endpoint ของ push service ที่รู้จัก ลดความเสี่ยงถูกใช้ยิงไปที่อื่น
@@ -67,35 +67,48 @@ export function createPushService({ store, publicKey, privateKey, subject, send,
     sendFn = (subscription, payload, options) => webpush.sendNotification(subscription, payload, options);
   }
 
+  async function sendToSubscriptions(subscriptions, payload) {
+    const body = JSON.stringify(payload);
+    const dead = [];
+    let sent = 0;
+    let failed = 0;
+
+    await Promise.all(
+      subscriptions.map(async (subscription) => {
+        try {
+          await sendFn(subscription, body, { TTL: ttlSeconds, urgency: 'high', timeout: 10000 });
+          sent += 1;
+        } catch (err) {
+          const status = err?.statusCode;
+          if (status === 404 || status === 410) {
+            dead.push(subscription.endpoint); // อุปกรณ์ยกเลิกหรือ token หมดอายุ
+          } else {
+            failed += 1;
+            console.warn(`ส่ง push ไม่สำเร็จ (${status ?? err?.message ?? 'ไม่ทราบสาเหตุ'})`);
+          }
+        }
+      }),
+    );
+
+    const removed = dead.length > 0 ? store.deleteSubscriptions(dead) : 0;
+    return { sent, failed, removed, total: subscriptions.length };
+  }
+
   return {
     publicKey,
 
-    async notifyAll(payload) {
-      const subscriptions = store.listSubscriptions();
-      const body = JSON.stringify(payload);
-      const dead = [];
-      let sent = 0;
-      let failed = 0;
-
-      await Promise.all(
-        subscriptions.map(async (subscription) => {
-          try {
-            await sendFn(subscription, body, { TTL: ttlSeconds, urgency: 'high', timeout: 10000 });
-            sent += 1;
-          } catch (err) {
-            const status = err?.statusCode;
-            if (status === 404 || status === 410) {
-              dead.push(subscription.endpoint); // อุปกรณ์ยกเลิกหรือ token หมดอายุ
-            } else {
-              failed += 1;
-              console.warn(`ส่ง push ไม่สำเร็จ (${status ?? err?.message ?? 'ไม่ทราบสาเหตุ'})`);
-            }
-          }
-        }),
-      );
-
-      const removed = dead.length > 0 ? await store.deleteSubscriptions(dead) : 0;
-      return { sent, failed, removed, total: subscriptions.length };
+    // ส่งให้ผู้ใช้ที่ระบุ โดยข้ามคนที่ปิดแจ้งเตือนหมวดนั้นไว้ (category ไม่ส่ง = ไม่เช็ก pref)
+    async notifyUsers(userIds, payload, { category = null } = {}) {
+      const uniqueIds = [...new Set(userIds)].filter((id) => id !== null && id !== undefined);
+      const allowed = [];
+      for (const userId of uniqueIds) {
+        const user = store.getUser(userId);
+        if (!user) continue;
+        if (category && user.notifyPrefs[category] === false) continue;
+        allowed.push(userId);
+      }
+      const subscriptions = store.listSubscriptions(allowed);
+      return sendToSubscriptions(subscriptions, payload);
     },
   };
 }

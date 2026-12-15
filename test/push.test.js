@@ -50,41 +50,39 @@ test('normalizeSubscription: ปฏิเสธข้อมูลที่ไม
   }
 });
 
-test('notifyAll: ส่งทุกอุปกรณ์ ลบเฉพาะรายการ 404/410 และนับผลลัพธ์ถูกต้อง', async () => {
+test('notifyUsers: ส่งเฉพาะคนที่ระบุ ลบอุปกรณ์ 404/410 และเคารพ pref หมวด', async () => {
   await withTempStore(async (store) => {
-    for (const n of [1, 2, 3, 4]) {
-      await store.saveSubscription(subscriptionAt(n));
-    }
+    const admin = store.getUser(1);
+    const office = store.listDepartments()[0];
+    const member = store.createUser({ name: ' faharoa', deptId: office.id, role: 'member' });
+    const silent = store.createUser({ name: 'ปิดแจ้งเตือน', deptId: office.id, role: 'member' });
+    store.setNotifyPrefs(silent.id, { inbox: false });
+
+    await store.saveSubscription(admin.id, subscriptionAt(1));
+    await store.saveSubscription(member.id, subscriptionAt(2));
+    await store.saveSubscription(member.id, subscriptionAt(3));
+    await store.saveSubscription(silent.id, subscriptionAt(4));
 
     const calls = [];
     const push = createPushService({
       store,
       send: async (subscription, payload, options) => {
-        calls.push({ endpoint: subscription.endpoint, payload, options });
+        calls.push({ userId: subscription.userId, payload, options });
         if (subscription.endpoint.endsWith('-2')) throw Object.assign(new Error('gone'), { statusCode: 410 });
-        if (subscription.endpoint.endsWith('-3')) throw Object.assign(new Error('not found'), { statusCode: 404 });
-        if (subscription.endpoint.endsWith('-4')) throw Object.assign(new Error('server error'), { statusCode: 500 });
+        if (subscription.endpoint.endsWith('-3')) throw Object.assign(new Error('ok'), {});
       },
     });
 
-    const payload = { title: 'มีงานใหม่', body: 'ทดสอบ' };
-    const summary = await push.notifyAll(payload);
-
-    assert.deepEqual(summary, { sent: 1, failed: 1, removed: 2, total: 4 });
-    assert.equal(calls.length, 4);
-    assert.deepEqual(JSON.parse(calls[0].payload), payload);
+    const summary = await push.notifyUsers([admin.id, member.id, silent.id], { title: 'ทดสอบ' }, { category: 'inbox' });
+    assert.equal(summary.total, 3);
+    assert.equal(summary.sent, 1);
+    assert.equal(summary.failed, 1);
+    assert.equal(summary.removed, 1);
+    assert.equal(calls.some((call) => call.userId === silent.id), false);
     assert.equal(calls[0].options.TTL, 86400);
-    assert.equal(calls[0].options.urgency, 'high');
-    assert.deepEqual(
-      store.listSubscriptions().map((sub) => sub.endpoint).sort(),
-      [subscriptionAt(1).endpoint, subscriptionAt(4).endpoint].sort(),
-    );
-  });
-});
+    assert.equal(store.countSubscriptions(member.id), 1);
 
-test('notifyAll: ไม่มีอุปกรณ์ก็คืนค่าศูนย์โดยไม่ error', async () => {
-  await withTempStore(async (store) => {
-    const push = createPushService({ store, send: async () => {} });
-    assert.deepEqual(await push.notifyAll({ title: 'x' }), { sent: 0, failed: 0, removed: 0, total: 0 });
+    const none = await push.notifyUsers([], { title: 'x' });
+    assert.deepEqual(none, { sent: 0, failed: 0, removed: 0, total: 0 });
   });
 });

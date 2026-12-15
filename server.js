@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from './src/app.js';
 import { createStore } from './src/store.js';
 import { createPushService } from './src/push.js';
+import { createReminderScheduler } from './src/reminders.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const envFile = path.join(root, '.env');
@@ -28,6 +29,8 @@ const push = createPushService({
   subject: process.env.VAPID_SUBJECT || 'mailto:admin@example.com',
 });
 const app = createApp({ store, push });
+const reminders = createReminderScheduler({ store, push });
+reminders.start();
 
 app.listen(port, host, () => {
   console.log(`i Love My Jobs ทำงานที่ http://${host}:${port} (ข้อมูล: ${path.relative(root, dataDir)})`);

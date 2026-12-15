@@ -59,14 +59,13 @@ export const STICKERS = [
 const avatarIds = new Set(AVATARS.map((avatar) => avatar.id));
 const stickerById = new Map(STICKERS.map((sticker) => [sticker.id, sticker]));
 
-export function normalizeMessage(input) {
-  if (!input || typeof input !== 'object') return { ok: false, error: 'ข้อมูลข้อความไม่ถูกต้อง' };
+export function isValidAvatar(id) {
+  return avatarIds.has(id);
+}
 
-  const author = typeof input.author === 'string' ? input.author.trim() : '';
-  if (!author || author.length > MAX_AUTHOR) {
-    return { ok: false, error: `กรุณาตั้งชื่อ 1-${MAX_AUTHOR} ตัวอักษร` };
-  }
-  if (!avatarIds.has(input.avatar)) return { ok: false, error: 'avatar ไม่ถูกต้อง' };
+// ตรวจเนื้อความแชท (ชื่อและ avatar มาจาก user ที่ login เท่านั้น)
+export function normalizeChatBody(input) {
+  if (!input || typeof input !== 'object') return { ok: false, error: 'ข้อมูลข้อความไม่ถูกต้อง' };
 
   const body = typeof input.body === 'string' ? input.body.trim() : '';
   if (body.length > MAX_BODY) return { ok: false, error: `ข้อความยาวเกิน ${MAX_BODY} ตัวอักษร` };
@@ -75,7 +74,7 @@ export function normalizeMessage(input) {
   if (sticker !== null && !stickerById.has(sticker)) return { ok: false, error: 'ไม่พบสติกเกอร์นี้' };
   if (!body && !sticker) return { ok: false, error: 'พิมพ์ข้อความหรือเลือกสติกเกอร์ก่อน' };
 
-  return { ok: true, value: { author, avatar: input.avatar, body, sticker } };
+  return { ok: true, value: { body, sticker } };
 }
 
 // ข้อความสั้น ๆ สำหรับแสดงใน push notification
