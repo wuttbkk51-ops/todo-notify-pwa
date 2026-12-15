@@ -1,0 +1,23 @@
+{
+  "name": "todo-notify-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA todo list with Web Push notifications for iOS, Android and PC",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "vapid": "node scripts/generate-vapid.js",
+    "icons": "node scripts/make-icons.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "bulma": "^1.0.4",
+    "express": "^5.3.0",
+    "web-push": "^4.0.0"
+  }
+}
