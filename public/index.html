@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="/assets/icons/icon-180.png">
   <link rel="stylesheet" href="/vendor/bulma.min.css">
   <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
   <main class="app-shell">
@@ -24,7 +24,7 @@
         <img class="app-logo" src="/assets/icons/icon-192.png" alt="" width="48" height="48">
         <div>
           <h1 class="title is-4 mb-1">i Love My Jobs</h1>
-          <p class="subtitle is-6 mb-0">งานของทุกคน แจ้งเตือนทุกอุปกรณ์</p>
+          <p class="subtitle is-6 mb-0">งานและแชท แจ้งเตือนทุกอุปกรณ์</p>
         </div>
       </div>
       <div class="header-actions">
@@ -71,6 +71,14 @@
       </div>
     </section>
 
+    <nav class="tabs is-boxed app-tabs" aria-label="เลือกหน้า">
+      <ul>
+        <li class="is-active" id="tabTasksItem"><a href="#tasks" id="tabTasks" aria-controls="tasksPanel" aria-selected="true">งาน</a></li>
+        <li id="tabChatItem"><a href="#chat" id="tabChat" aria-controls="chatPanel" aria-selected="false">แชท <span class="chat-dot" id="chatDot" hidden aria-label="มีข้อความใหม่"></span></a></li>
+      </ul>
+    </nav>
+
+    <section id="tasksPanel" role="tabpanel" aria-labelledby="tabTasks">
     <section class="box task-box" aria-labelledby="taskHeading">
       <h2 class="title is-5 mb-3" id="taskHeading">รายการงาน</h2>
 
@@ -90,6 +98,48 @@
 
       <div id="taskList" class="task-list mt-4"></div>
       <p id="emptyState" class="has-text-grey has-text-centered py-5 is-hidden">ยังไม่มีงาน — เพิ่มงานแรกได้เลย</p>
+    </section>
+    </section>
+
+    <section class="box chat-box" id="chatPanel" role="tabpanel" aria-labelledby="tabChat" hidden>
+      <div class="chat-identity">
+        <span class="chat-avatar" id="myAvatar" aria-hidden="true">🐱</span>
+        <div class="chat-identity-fields">
+          <label class="label is-small mb-1" for="chatName">ชื่อของคุณ</label>
+          <div class="field has-addons mb-0">
+            <div class="control is-expanded">
+              <input class="input is-small" id="chatName" type="text" maxlength="40" placeholder="ตั้งชื่อเล่น เช่น มิ้น" autocomplete="nickname">
+            </div>
+            <div class="control">
+              <button type="button" class="button is-small" id="avatarBtn" aria-expanded="false" aria-controls="avatarPicker">เปลี่ยนรูป</button>
+            </div>
+          </div>
+          <div id="avatarPicker" class="picker-panel avatar-grid mt-2" hidden></div>
+        </div>
+      </div>
+
+      <div id="messageList" class="message-list mt-3"></div>
+      <p id="chatEmpty" class="has-text-grey has-text-centered py-4">ยังไม่มีข้อความ — ทักทายกันได้เลย</p>
+
+      <form id="messageForm" class="chat-form mt-3" autocomplete="off">
+        <div class="field has-addons mb-0">
+          <div class="control">
+            <button type="button" class="button" id="emojiBtn" aria-label="เลือก emoji" aria-expanded="false" aria-controls="emojiPicker">😊</button>
+          </div>
+          <div class="control">
+            <button type="button" class="button" id="stickerBtn" aria-label="เลือกสติกเกอร์" aria-expanded="false" aria-controls="stickerPicker">🌟</button>
+          </div>
+          <div class="control is-expanded">
+            <input class="input" id="messageBody" type="text" maxlength="1000" placeholder="พิมพ์ข้อความ…" aria-label="ข้อความ">
+          </div>
+          <div class="control">
+            <button type="submit" class="button is-primary" id="sendBtn">ส่ง</button>
+          </div>
+        </div>
+        <div id="emojiPicker" class="picker-panel mt-2" hidden></div>
+        <div id="stickerPicker" class="picker-panel sticker-grid mt-2" hidden></div>
+      </form>
+      <p id="chatStatus" class="help mt-2 is-hidden" role="status" aria-live="polite"></p>
     </section>
 
     <footer class="app-footer">

@@ -1,4 +1,6 @@
 // ตัวควบคุมหน้าเว็บ: งาน, การแจ้งเตือน และการติดตั้ง PWA
+import { initChat } from './chat.js';
+
 const ui = {
   deviceTag: document.getElementById('deviceTag'),
   notifyBtn: document.getElementById('notifyBtn'),
@@ -417,6 +419,7 @@ async function reloadTasks() {
 }
 
 async function init() {
+  const chat = initChat();
   ui.notifyBtn.addEventListener('click', toggleNotifyPanel);
   ui.notifyCloseBtn.addEventListener('click', closeNotifyPanel);
   // ปิดเมนูเมื่อคลิกนอกแผง หรือกด Escape
@@ -469,7 +472,14 @@ async function init() {
   try {
     state.registration = await navigator.serviceWorker.register('/sw.js');
     navigator.serviceWorker.addEventListener('message', (event) => {
-      if (event.data?.type === 'push-received' || event.data?.type === 'notification-click') reloadTasks();
+      if (event.data?.type === 'push-received') {
+        reloadTasks();
+        chat.refresh();
+      }
+      if (event.data?.type === 'notification-click') {
+        reloadTasks();
+        chat.open();
+      }
     });
 
     // ถ้าเคยอนุญาตแล้ว ให้ซิงก์ subscription ใหม่ทุกครั้งที่เปิดแอป

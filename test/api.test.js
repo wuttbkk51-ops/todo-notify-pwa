@@ -174,6 +174,72 @@ test('tasks: เพิ่มงานแล้วยิงแจ้งเตื�
   assert.deepEqual(data.tasks, []);
 });
 
+test('GET /api/chat/catalog และไฟล์สติกเกอร์ถูกเสิร์ฟ', async () => {
+  const { res, data } = await request('/api/chat/catalog');
+  assert.equal(res.status, 200);
+  assert.ok(data.avatars.length >= 12);
+  assert.ok(data.stickers.length >= 20);
+  assert.ok(data.stickers.every((sticker) => sticker.src.startsWith('/stickers/')));
+
+  const sticker = await fetch(`${baseUrl}${data.stickers[0].src}`);
+  assert.equal(sticker.status, 200);
+  assert.equal(sticker.headers.get('content-type'), 'image/png');
+});
+
+test('messages: ตรวจข้อมูล ส่ง push และดึงเฉพาะข้อความใหม่หลัง after', async () => {
+  const beforeCount = sent.length;
+  const invalid = [
+    {},
+    { author: '', avatar: 'cat', body: 'x' },
+    { author: 'ก'.repeat(41), avatar: 'cat', body: 'x' },
+    { author: 'มิ้น', avatar: 'unknown', body: 'x' },
+    { author: 'มิ้น', avatar: 'cat', body: '' },
+    { author: 'มิ้น', avatar: 'cat', body: 'ก'.repeat(1001) },
+    { author: 'มิ้น', avatar: 'cat', body: '', sticker: 'not-real' },
+  ];
+  for (const body of invalid) {
+    const { res, data } = await request('/api/messages', { method: 'POST', body });
+    assert.equal(res.status, 400, JSON.stringify(body));
+    assert.ok(data.error);
+  }
+  assert.equal(sent.length, beforeCount);
+
+  let { res, data } = await request('/api/messages', {
+    method: 'POST',
+    body: { author: ' มิ้น ', avatar: 'cat', body: ' สวัสดี ' },
+  });
+  assert.equal(res.status, 201);
+  assert.equal(data.message.author, 'มิ้น');
+  assert.equal(data.message.body, 'สวัสดี');
+  assert.equal(data.message.sticker, null);
+  assert.equal(sent.length, beforeCount + 1);
+  assert.equal(sent.at(-1).title, 'ข้อความใหม่จาก มิ้น');
+  assert.equal(sent.at(-1).body, 'สวัสดี');
+  assert.equal(sent.at(-1).url, `/?tab=chat&message=${data.message.id}`);
+  const firstId = data.message.id;
+
+  // ส่งสติกเกอร์อย่างเดียวได้ (ไม่ต้องมี body)
+  ({ res, data } = await request('/api/messages', {
+    method: 'POST',
+    body: { author: 'โจ', avatar: 'fox', body: '', sticker: 'rocket' },
+  }));
+  assert.equal(res.status, 201);
+  assert.equal(data.message.sticker, 'rocket');
+  assert.equal(sent.at(-1).title, 'ข้อความใหม่จาก โจ');
+  assert.match(sent.at(-1).body, /สติกเกอร์/);
+
+  ({ res, data } = await request('/api/messages'));
+  assert.equal(res.status, 200);
+  assert.deepEqual(data.messages.map((msg) => msg.body), ['สวัสดี', '']);
+
+  ({ data } = await request(`/api/messages?after=${firstId}`));
+  assert.equal(data.messages.length, 1);
+  assert.equal(data.messages[0].sticker, 'rocket');
+
+  ({ res } = await request('/api/messages?after=abc'));
+  assert.equal(res.status, 400);
+});
+
 test('POST /api/notifications/test ส่งแจ้งเตือนทดสอบไปทุกอุปกรณ์', async () => {
   const beforeCount = sent.length;
   const { res, data } = await request('/api/notifications/test', { method: 'POST' });

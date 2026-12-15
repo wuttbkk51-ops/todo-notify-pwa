@@ -4,6 +4,7 @@ const APP_SHELL = [
   '/',
   '/index.html',
   '/app.js',
+  '/chat.js',
   '/styles.css',
   '/manifest.webmanifest',
   '/vendor/bulma.min.css',

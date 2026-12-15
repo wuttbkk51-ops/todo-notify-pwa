@@ -3,6 +3,7 @@ import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeSubscription } from './push.js';
+import { AVATARS, STICKERS, MAX_BODY, normalizeMessage, describeForPush } from './chat.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_PUBLIC_DIR = path.join(root, 'public');
@@ -72,6 +73,37 @@ export function createApp({ store, push, publicDir = DEFAULT_PUBLIC_DIR }) {
       return res.status(400).json({ error: 'ต้องระบุ endpoint' });
     }
     return res.json(await store.deleteSubscription(endpoint));
+  });
+
+  app.get('/api/chat/catalog', (req, res) => {
+    res.json({ avatars: AVATARS, stickers: STICKERS, maxAuthor: 40, maxBody: MAX_BODY });
+  });
+
+  app.get('/api/messages', (req, res) => {
+    const raw = req.query.after;
+    let after = null;
+    if (raw !== undefined && raw !== '') {
+      const value = Number(raw);
+      if (!Number.isInteger(value) || value < 0) {
+        return res.status(400).json({ error: 'after ต้องเป็นตัวเลขจำนวนเต็ม' });
+      }
+      after = value;
+    }
+    return res.json({ messages: store.listMessages({ after }) });
+  });
+
+  // บันทึกข้อความแชท แล้วส่งแจ้งเตือนไปทุกอุปกรณ์
+  app.post('/api/messages', async (req, res) => {
+    const result = normalizeMessage(req.body);
+    if (!result.ok) return res.status(400).json({ error: result.error });
+    const message = store.addMessage(result.value);
+    const notify = await push.notifyAll({
+      title: `ข้อความใหม่จาก ${message.author}`,
+      body: describeForPush(message),
+      url: `/?tab=chat&message=${message.id}`,
+      tag: `chat-${message.id}`,
+    });
+    return res.status(201).json({ message, notify, deviceCount: store.countSubscriptions() });
   });
 
   app.post('/api/notifications/test', async (req, res) => {
