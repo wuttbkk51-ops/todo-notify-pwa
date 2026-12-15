@@ -1,0 +1,127 @@
+/* ส่วนเสริมเล็กน้อยบน Bulma — ไม่แก้ไฟล์ vendor */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: #f7f8fc;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #eef2ff 0%, #f7f8fc 280px, #f7f8fc 100%);
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-logo {
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(72, 95, 199, 0.25);
+}
+
+.device-tag {
+  white-space: nowrap;
+}
+
+.notify-card,
+.task-box {
+  border-radius: 14px;
+}
+
+.notify-card {
+  margin-bottom: 16px;
+}
+
+.task-box {
+  box-shadow: 0 8px 24px rgba(30, 41, 90, 0.06);
+}
+
+.notify-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ios-steps {
+  margin: 8px 0 8px 20px;
+  list-style: decimal;
+}
+
+.task-form .control.is-expanded .input {
+  min-width: 0;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e8ebf5;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.task-item .checkbox {
+  margin-top: 2px;
+}
+
+.task-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-title {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.task-item.is-done .task-title {
+  text-decoration: line-through;
+  color: #8a90a2;
+}
+
+.task-time {
+  display: block;
+  font-size: 0.75rem;
+  color: #8a90a2;
+}
+
+.task-delete {
+  flex-shrink: 0;
+}
+
+.app-footer {
+  margin-top: 20px;
+  font-size: 0.8rem;
+  color: #7a8194;
+  text-align: center;
+}
